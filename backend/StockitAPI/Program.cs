@@ -20,9 +20,21 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+
+    app.MapGet("/health/db", async (AppDbContext db) =>
+    {
+        var connected = await db.Database.CanConnectAsync();
+
+        return connected
+            ? Results.Ok(new { status = "hot-reload-working" })
+            : Results.StatusCode(503);
+    });
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 

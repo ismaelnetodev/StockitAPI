@@ -1,0 +1,58 @@
+name: stockit
+
+services:
+  db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: stockit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: stockit
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockit -d stockit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend/StockitAPI
+      dockerfile: Dockerfile.dev
+
+    image: stockit-api:dev
+
+    command: ["dotnet", "watch", "--non-interactive", "run", "--no-launch-profile"]
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: "1"
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=stockit;Username=stockit;Password=${POSTGRES_PASSWORD}"
+
+    ports:
+      - "127.0.0.1:5160:8080"
+
+    volumes:
+      - ./backend/StockitAPI:/app:Z
+      - backend-bin:/app/bin
+      - backend-obj:/app/obj
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+    external: true
+    name: stockit-postgres-data
+
+  backend-bin:
+  backend-obj:
