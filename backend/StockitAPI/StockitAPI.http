@@ -1,6 +1,13 @@
 @StockitAPI_HostAddress = http://localhost:5160
+# Em Development, substitua pelo ID de um usuário ativo da tabela Users.
+@userId = 00000000-0000-0000-0000-000000000001
 
-GET {{StockitAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{StockitAPI_HostAddress}}/api/families
+Content-Type: application/json
+X-User-Id: {{userId}}
+
+{
+  "name": "Família Oliveira"
+}
 
 ###
