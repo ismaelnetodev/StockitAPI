@@ -11,3 +11,28 @@ X-User-Id: {{userId}}
 }
 
 ###
+# Substitua pelo familyId retornado pelo POST.
+@familyId = 00000000-0000-0000-0000-000000000002
+
+GET {{StockitAPI_HostAddress}}/api/families
+X-User-Id: {{userId}}
+
+###
+
+GET {{StockitAPI_HostAddress}}/api/families/{{familyId}}
+X-User-Id: {{userId}}
+
+###
+
+PUT {{StockitAPI_HostAddress}}/api/families/{{familyId}}
+Content-Type: application/json
+X-User-Id: {{userId}}
+
+{
+  "name": "Família Oliveira Santos"
+}
+
+###
+
+DELETE {{StockitAPI_HostAddress}}/api/families/{{familyId}}
+X-User-Id: {{userId}}
